@@ -40,6 +40,4 @@ module "hobigon_cli_todo" {
 
   schedule  = "0 7,12,19 * * *"
   time_zone = "Asia/Tokyo"
-
-  depends_on = [time_sleep.wait_for_batch_notifier_iam]
 }

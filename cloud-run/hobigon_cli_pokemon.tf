@@ -30,6 +30,4 @@ module "hobigon_cli_pokemon" {
 
   schedule  = "0 12 * * *"
   time_zone = "Asia/Tokyo"
-
-  depends_on = [time_sleep.wait_for_batch_notifier_iam]
 }

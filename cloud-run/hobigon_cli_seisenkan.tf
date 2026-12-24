@@ -28,6 +28,4 @@ module "hobigon_cli_seisenkan" {
 
   schedule  = "0 9,12 5,15,25 * *"
   time_zone = "Asia/Tokyo"
-
-  depends_on = [time_sleep.wait_for_batch_notifier_iam]
 }

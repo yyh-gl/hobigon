@@ -79,7 +79,7 @@ variable "existing_secrets" {
     version   = optional(string, "latest")
   }))
   default     = []
-  description = "他のJobが作成済みのSecret Managerシークレットを参照して環境変数に注入する一覧。secretsと異なりSecret Managerリソースは作成しない"
+  description = "他のJobが作成済みのSecret Managerシークレットを参照して環境変数に注入する一覧。secretsと異なりSecret Managerリソースもアクセス権限も作成しないため、作成元のJobと同じサービスアカウントを使うこと"
 }
 
 variable "plain_env" {
