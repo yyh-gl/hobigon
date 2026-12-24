@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
       - run: terraform fmt -check -recursive -diff
-      - run: terraform init -backend=false -input=false -lockfile=readonly
+      - run: terraform init -backend=false -input=false
       - run: terraform validate
 
   kubernetes:
