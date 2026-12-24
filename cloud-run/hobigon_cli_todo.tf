@@ -6,7 +6,7 @@ module "hobigon_cli_todo" {
   location = var.region
 
   job_name = "hobigon-cli-todo"
-  image    = "ghcr.io/yyh-gl/hobigon-golang-api-server/cli:v3.0.0"
+  image    = local.hobigon_cli_image
   args     = ["notify-today-tasks"]
 
   cpu             = "1000m"
