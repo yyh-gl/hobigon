@@ -8,6 +8,7 @@ spec:
   schedule: 0 0,3 1,5,15,25 * *
   jobTemplate:
     spec:
+      backoffLimit: 3
       template:
         spec:
           containers:
@@ -24,7 +25,7 @@ spec:
                 - /bin/sh
                 - -c
                 - |
-                  curl -v -X POST https://api.line.me/v2/bot/message/broadcast \
+                  curl -sS --fail-with-body -X POST https://api.line.me/v2/bot/message/broadcast \
                     -H 'Content-Type: application/json' \
                     -H "Authorization: Bearer $LINE_CHANNEL_ACCESS_TOKEN" \
                     -d '{
