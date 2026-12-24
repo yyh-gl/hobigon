@@ -6,7 +6,7 @@ module "hobigon_cli_coop" {
   location = var.region
 
   job_name = "hobigon-cli-coop"
-  image    = "ghcr.io/yyh-gl/hobigon-golang-api-server/cli:v3.0.0"
+  image    = local.hobigon_cli_image
   args     = ["notify-to-line", "--bot-key=son", "--message-key=coop"]
 
   cpu             = "1000m"

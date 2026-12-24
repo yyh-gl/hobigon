@@ -6,7 +6,7 @@ module "hobigon_cli_pokemon" {
   location = var.region
 
   job_name = "hobigon-cli-pokemon"
-  image    = "ghcr.io/yyh-gl/hobigon-golang-api-server/cli:v3.0.0"
+  image    = local.hobigon_cli_image
   args     = ["notify-pokemon-event"]
 
   cpu             = "1000m"
