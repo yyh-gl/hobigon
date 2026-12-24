@@ -20,14 +20,34 @@ resource "google_secret_manager_secret_version" "this" {
   }
 }
 
+resource "google_secret_manager_secret_iam_member" "accessor" {
+  for_each  = google_secret_manager_secret.this
+  project   = var.project
+  secret_id = each.value.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${var.service_account_email}"
+}
+
+# IAM権限の付与はAPI呼び出しが成功した後もGCP内部への伝播にラグがあり、
+# 直後にシークレットを参照するJobを作成すると Permission denied になることがあるため明示的に待つ。
+resource "time_sleep" "wait_for_secret_iam" {
+  count           = length(var.secrets) > 0 ? 1 : 0
+  create_duration = "30s"
+
+  depends_on = [google_secret_manager_secret_iam_member.accessor]
+}
+
 resource "google_cloud_run_v2_job" "this" {
   name                = var.job_name
   project             = var.project
   location            = var.location
   deletion_protection = var.deletion_protection
 
-  # secret_key_ref(version = "latest")の解決に必要なため、初期バージョン作成を待つ
-  depends_on = [google_secret_manager_secret_version.this]
+  # secret_key_ref(version = "latest")の解決に必要なため、初期バージョン作成とアクセス権限の伝播を待つ
+  depends_on = [
+    google_secret_manager_secret_version.this,
+    time_sleep.wait_for_secret_iam,
+  ]
 
   template {
     template {
@@ -84,6 +104,14 @@ resource "google_cloud_run_v2_job" "this" {
   }
 }
 
+resource "google_cloud_run_v2_job_iam_member" "invoker" {
+  project  = var.project
+  location = var.location
+  name     = google_cloud_run_v2_job.this.name
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${var.service_account_email}"
+}
+
 # Cloud Run Jobs自体にはスケジュール実行の概念がないため、Cloud Scheduler経由でRun Admin APIのjobs.runを叩く。
 resource "google_cloud_scheduler_job" "this" {
   name      = "${var.job_name}-trigger"
@@ -101,5 +129,5 @@ resource "google_cloud_scheduler_job" "this" {
     }
   }
 
-  depends_on = [google_cloud_run_v2_job.this]
+  depends_on = [google_cloud_run_v2_job_iam_member.invoker]
 }

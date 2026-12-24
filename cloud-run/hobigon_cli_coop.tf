@@ -30,6 +30,4 @@ module "hobigon_cli_coop" {
 
   schedule  = "0 9,12 1,5,15,25 * *"
   time_zone = "Asia/Tokyo"
-
-  depends_on = [time_sleep.wait_for_batch_notifier_iam]
 }
