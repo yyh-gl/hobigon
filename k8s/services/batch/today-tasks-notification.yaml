@@ -8,6 +8,7 @@ spec:
   schedule: 0 22,4,10 * * *
   jobTemplate:
     spec:
+      backoffLimit: 3
       template:
         spec:
           containers:
@@ -16,5 +17,5 @@ spec:
               command:
                 - /bin/sh
                 - -c
-                - curl -X POST http://hobigon-api-service.hobigon.svc.cluster.local:3000/api/v1/notifications/slack/tasks/today
+                - curl -sS --fail-with-body -X POST http://hobigon-api-service.hobigon.svc.cluster.local:3000/api/v1/notifications/slack/tasks/today
           restartPolicy: OnFailure
